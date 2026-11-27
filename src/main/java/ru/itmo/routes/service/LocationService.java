@@ -32,6 +32,7 @@ public class LocationService {
     public long routeCount(Integer id) { return repository.routeCount(id); }
 
     public LocationDto create(LocationForm form) {
+        requireName(form);
         rules.lock();
         Location location = new Location();
         RouteMapper.copy(form, location);
@@ -41,6 +42,7 @@ public class LocationService {
     }
 
     public LocationDto update(Integer id, LocationForm form) {
+        requireName(form);
         rules.lock();
         Location stored = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Локация не найдена"));
         RouteMapper.copy(form, stored);
@@ -54,5 +56,11 @@ public class LocationService {
         int moved = repository.deleteWithReplacement(id, replacementId);
         changes.fire(new LocationChanged("deleted", id));
         return moved;
+    }
+
+    private static void requireName(LocationForm form) {
+        String name = form.getName();
+        if (name == null || name.isBlank()) throw new BusinessException("Название локации обязательно");
+        if (name.trim().length() > 755) throw new BusinessException("Название локации не длиннее 755 символов");
     }
 }

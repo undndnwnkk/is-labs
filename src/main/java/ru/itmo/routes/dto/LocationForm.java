@@ -1,10 +1,12 @@
 package ru.itmo.routes.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 public class LocationForm implements Serializable {
+    @NotBlank(message = "Название локации обязательно")
     @Size(max = 755, message = "Название локации не длиннее 755 символов")
     private String name;
 

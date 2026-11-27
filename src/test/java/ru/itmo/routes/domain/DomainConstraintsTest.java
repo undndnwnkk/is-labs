@@ -33,9 +33,15 @@ class DomainConstraintsTest {
         Route route = new Route();
         route.setName("  Тестовый маршрут  ");
         Location location = new Location();
-        location.setName("   ");
+        location.setName("  Библиотека  ");
         assertThat(route.getName()).isEqualTo("Тестовый маршрут");
-        assertThat(location.getName()).isNull();
+        assertThat(location.getName()).isEqualTo("Библиотека");
+    }
+
+    @Test
+    void locationNameIsRequired() throws Exception {
+        assertThat(field(Location.class, "name").isAnnotationPresent(NotBlank.class)).isTrue();
+        assertThat(field(Location.class, "name").getAnnotation(jakarta.persistence.Column.class).nullable()).isFalse();
     }
 
     private Field field(Class<?> type, String name) throws NoSuchFieldException {
