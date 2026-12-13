@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns="http://www.ehcache.org/v3">
+    <cache-template name="entity">
+        <expiry>
+            <ttl unit="minutes">30</ttl>
+        </expiry>
+        <resources>
+            <heap unit="entries">1000</heap>
+            <offheap unit="MB">16</offheap>
+        </resources>
+    </cache-template>
+
+    <cache alias="routes.ru.itmo.routes.domain.Route" uses-template="entity">
+        <resources>
+            <heap unit="entries">2000</heap>
+            <offheap unit="MB">32</offheap>
+        </resources>
+    </cache>
+
+    <cache alias="routes.ru.itmo.routes.domain.Location" uses-template="entity"/>
+</config>

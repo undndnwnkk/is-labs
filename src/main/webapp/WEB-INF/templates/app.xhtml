@@ -29,8 +29,11 @@
                 <h:link outcome="/import" styleClass="nav-link #{view.viewId eq '/import.xhtml' ? 'active' : ''}">
                     <span class="nav-icon">↓</span><span>Импорт и история</span>
                 </h:link>
+                <h:link outcome="/cache" styleClass="nav-link #{view.viewId eq '/cache.xhtml' ? 'active' : ''}">
+                    <span class="nav-icon">◫</span><span>Пул и кэш</span>
+                </h:link>
             </nav>
-            <p class="sidebar-note">Java EE · Hibernate<br/>PostgreSQL</p>
+            <p class="sidebar-note">Java EE · Hibernate<br/>PostgreSQL · HikariCP · Ehcache</p>
         </aside>
         <main class="main-content">
             <header class="topbar">

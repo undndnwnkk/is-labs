@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.1">
     <persistence-unit name="routesPU" transaction-type="JTA">
-        <jta-data-source>java:/jdbc/RouteDS</jta-data-source>
         <class>ru.itmo.routes.domain.Route</class>
         <class>ru.itmo.routes.domain.Location</class>
         <class>ru.itmo.routes.domain.ImportOperation</class>
+        <shared-cache-mode>ENABLE_SELECTIVE</shared-cache-mode>
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
             <property name="hibernate.hbm2ddl.auto" value="none"/>
             <property name="hibernate.jdbc.time_zone" value="Europe/Moscow"/>
+            <property name="hibernate.connection.provider_class" value="ru.itmo.routes.persistence.JtaHikariConnectionProvider"/>
+            <property name="hibernate.cache.use_second_level_cache" value="true"/>
+            <property name="hibernate.cache.use_query_cache" value="false"/>
+            <property name="hibernate.cache.region.factory_class" value="ru.itmo.routes.cache.ehcache.EhcacheRegionFactory"/>
+            <property name="hibernate.cache.region_prefix" value="routes"/>
+            <property name="hibernate.javax.cache.uri" value="ehcache.xml"/>
+            <property name="hibernate.javax.cache.missing_cache_strategy" value="fail"/>
+            <property name="hibernate.generate_statistics" value="true"/>
         </properties>
     </persistence-unit>
 </persistence>

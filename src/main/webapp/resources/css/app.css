@@ -178,3 +178,12 @@ summary { padding: 17px 0 0; color: var(--blue); cursor: pointer; font-weight: 7
 .muted { color: #8a94a6; font-style: italic; }
 .usage-badge { display: inline-block; min-width: 28px; padding: 2px 8px; border-radius: 999px; background: #e7efff; color: #2457c5; font-weight: 600; text-align: center; }
 .usage-badge.zero { background: #f1f3f6; color: #8a94a6; }
+.metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.metric-card { background: #fff; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); }
+.metric-card h2 { margin: 0 0 14px; font-size: 16px; }
+.metric-card dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.metric-card dt { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.metric-card dd { margin: 4px 0 0; font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.metric-card p { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 900px) { .metric-grid { grid-template-columns: 1fr; } .metric-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

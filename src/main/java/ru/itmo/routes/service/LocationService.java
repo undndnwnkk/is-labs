@@ -3,6 +3,7 @@ package ru.itmo.routes.service;
 import jakarta.ejb.Stateless;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
+import ru.itmo.routes.cache.CacheStatisticsLogged;
 import ru.itmo.routes.domain.Location;
 import ru.itmo.routes.dto.LocationDto;
 import ru.itmo.routes.dto.LocationForm;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Stateless
+@CacheStatisticsLogged
 public class LocationService {
     @Inject private RouteRules rules;
     @Inject private LocationRepository repository;
