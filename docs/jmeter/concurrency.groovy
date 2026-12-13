@@ -121,7 +121,7 @@ def sync = { props.get('lab2.barrier').await(45, TimeUnit.SECONDS) }
 def results = props.get('lab2.results')
 def web = new WebUser(base, worker == 0 ? 'alice' : 'bob', worker == 0 ? 'Alice123!' : 'Bob12345!')
 def admin = new WebUser(base, worker == 0 ? 'admin' : 'admin2', worker == 0 ? 'Admin123!' : 'Admin234!')
-def record = { String name, long x -> [name:name, coordinates:[x:x,y:1], from:[x:1,y:2,z:3], distance:5,rating:3] }
+def record = { String name, long x -> [name:name, coordinates:[x:x,y:1], from:[x:1,y:2,z:3,name:"JM-$name-from"], distance:5,rating:3] }
 def exactlyOne = { String key, boolean success ->
     results.put(key + worker, success)
     sync()
