@@ -23,7 +23,5 @@ public class LocationDto implements Serializable {
     public Float getZ() { return z; }
     public String getName() { return name; }
 
-    public String getDisplayName() {
-        return name == null ? "Локация #" + id : name;
-    }
+    public String getDisplayName() { return name; }
 }

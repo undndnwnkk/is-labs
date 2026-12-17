@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ImportParserTest {
     private static final String ROW = """
             {"name":"Маршрут","coordinates":{"x":1.5,"y":2},
-             "from":{"x":3,"y":4.5,"z":6},"distance":2,"rating":1}
+             "from":{"x":3,"y":4.5,"z":6,"name":"Старт"},"distance":2,"rating":1}
             """.strip();
 
     @Test
@@ -20,7 +20,7 @@ class ImportParserTest {
         assertThat(entry.from().getX()).isEqualTo(3);
         assertThat(entry.from().getY()).isEqualTo(4.5);
         assertThat(entry.from().getZ()).isEqualTo(6f);
-        assertThat(entry.from().getName()).isNull();
+        assertThat(entry.from().getName()).isEqualTo("Старт");
         assertThat(entry.to()).isNull();
         var destination = parse("[" + ROW.replace("\"distance\":2", "\"to\":{\"x\":7,\"y\":8,\"z\":9,\"name\":\"Финиш\"},\"distance\":2") + "]")
                 .get(0).to();
@@ -29,18 +29,25 @@ class ImportParserTest {
     }
 
     @Test
-    void allowsExplicitNullDestinationAndLocationName() {
-        var entry = parse("[" + ROW.replace("\"distance\":2", "\"to\":null,\"distance\":2")
-                .replace("\"z\":6", "\"z\":6,\"name\":null") + "]").get(0);
+    void allowsExplicitNullDestination() {
+        var entry = parse("[" + ROW.replace("\"distance\":2", "\"to\":null,\"distance\":2") + "]").get(0);
         assertThat(entry.to()).isNull();
-        assertThat(entry.from().getName()).isNull();
+    }
+
+    @Test
+    void requiresNonBlankLocationName() {
+        for (String name : new String[]{"", ",\"name\":null", ",\"name\":\"   \""}) {
+            String row = ROW.replace(",\"name\":\"Старт\"", "").replace("\"z\":6", "\"z\":6" + name);
+            assertThatThrownBy(() -> parse("[" + row + "]"))
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("from.name");
+        }
     }
 
     @Test
     void rejectsMissingRequiredFieldsInsteadOfUsingFormDefaults() {
         for (String row : new String[]{ROW.replace("\"rating\":1", "\"to\":null"),
-                ROW.replace("\"z\":6", "\"name\":null"),
-                ROW.replace("\"x\":1.5,", ""), ROW.replace("\"from\":{\"x\":3,\"y\":4.5,\"z\":6},", "")}) {
+                ROW.replace("\"z\":6,", ""),
+                ROW.replace("\"x\":1.5,", ""), ROW.replace("\"from\":{\"x\":3,\"y\":4.5,\"z\":6,\"name\":\"Старт\"},", "")}) {
             assertThatThrownBy(() -> parse("[" + row + "]"))
                     .isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("Запись 1:");
         }
@@ -50,7 +57,7 @@ class ImportParserTest {
     void enforcesDomainRestrictionsWithRecordNumber() {
         for (String row : new String[]{ROW.replace("Маршрут", "  "), ROW.replace("\"distance\":2", "\"distance\":1"),
                 ROW.replace("\"rating\":1", "\"rating\":0"), ROW.replace("\"z\":6", "\"z\":null"),
-                ROW.replace("\"z\":6", "\"z\":6,\"name\":\"" + "x".repeat(756) + "\"")}) {
+                ROW.replace("Старт", "x".repeat(756))}) {
             assertThatThrownBy(() -> parse("[" + ROW + "," + row + "]"))
                     .isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("Запись 2:");
         }

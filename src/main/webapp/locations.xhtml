@@ -20,7 +20,7 @@
                 <h:dataTable value="#{locationBean.rows}" var="row" styleClass="data-table" headerClass="table-header" rowClasses="table-row"
                              rendered="#{not empty locationBean.rows}">
                     <h:column><f:facet name="header">ID</f:facet><span class="id-cell">##{row.location.id}</span></h:column>
-                    <h:column><f:facet name="header">Название</f:facet><ui:fragment rendered="#{row.location.name == null}"><span class="muted">не задано</span></ui:fragment>#{row.location.name}</h:column>
+                    <h:column><f:facet name="header">Название</f:facet>#{row.location.name}</h:column>
                     <h:column><f:facet name="header">X</f:facet>#{row.location.x}</h:column>
                     <h:column><f:facet name="header">Y</f:facet>#{row.location.y}</h:column>
                     <h:column><f:facet name="header">Z</f:facet>#{row.location.z}</h:column>
@@ -45,8 +45,8 @@
                         <div class="modal-body">
                             <h:messages styleClass="form-errors" errorClass="field-error"/>
                             <fieldset><legend>Локация</legend>
-                                <label for="locName">Название <span class="optional">необязательно, до 755 символов</span></label>
-                                <h:inputText id="locName" value="#{locationBean.draft.name}" maxlength="755"/>
+                                <label for="locName">Название <b>*</b></label>
+                                <h:inputText id="locName" value="#{locationBean.draft.name}" maxlength="755" required="true" requiredMessage="Введите название локации"/>
                                 <div class="field-grid">
                                     <div><label for="locX">X <b>*</b></label><h:inputText id="locX" value="#{locationBean.draft.x}" required="true" requiredMessage="Введите X" converterMessage="X должен быть целым числом"/><small>Целое число</small></div>
                                     <div><label for="locY">Y <b>*</b></label><h:inputText id="locY" value="#{locationBean.draft.y}" required="true" requiredMessage="Введите Y" converterMessage="Y должен быть числом, например 20.5"/></div>

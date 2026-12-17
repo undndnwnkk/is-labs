@@ -73,11 +73,10 @@ public final class ImportParser {
         form.setX(smallInteger(value.get("x"), path + ".x"));
         form.setY(decimal(value.get("y"), path + ".y"));
         form.setZ(real(value.get("z"), path + ".z"));
-        JsonValue name = value.get("name");
-        if (name != null && name != JsonValue.NULL) {
-            form.setName(string(name, path + ".name"));
-            if (form.getName().length() > 755) throw invalid(path + ".name: не больше 755 символов");
-        }
+        String name = string(value.get("name"), path + ".name");
+        if (name.isBlank()) throw invalid(path + ".name: название локации обязательно");
+        if (name.trim().length() > 755) throw invalid(path + ".name: не больше 755 символов");
+        form.setName(name.trim());
         return form;
     }
 

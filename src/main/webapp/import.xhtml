@@ -7,21 +7,23 @@
     <ui:define name="title">Импорт</ui:define>
     <ui:define name="content">
         <div class="page-heading">
-            <div><h1>Импорт маршрутов</h1><p>JSON-массив: до 1000 маршрутов, файл до 1 МиБ. При ошибке весь импорт отменяется.</p></div>
+            <div><h1>Импорт маршрутов</h1><p>Загрузите JSON-массив до 1000 маршрутов в файле до 1 МиБ. При ошибке в записи отменяется весь импорт.</p></div>
         </div>
-        <h:form id="importForm" enctype="multipart/form-data">
+        <h:form id="importForm" enctype="multipart/form-data" acceptcharset="UTF-8">
             <h:messages id="messages" infoClass="toast success" errorClass="toast error"/>
             <label for="importForm:file">JSON-файл</label>
             <h:inputFile id="file" value="#{importBean.file}"/>
             <h:commandButton id="upload" value="Импортировать" action="#{importBean.upload}" styleClass="button primary"/>
         </h:form>
-        <p>В каждой записи задайте name, coordinates (x, y), from (x, y, z), distance и rating.
-            Поле to необязательно. Названия вложенных локаций необязательны.
+        <p>В каждой записи задайте name, coordinates (x, y), from (x, y, z, name), distance и rating.
+            Поле to необязательно. Для каждой локации укажите название.
             Локации создаются вместе с маршрутом. ID и дата создания назначаются сервером.</p>
         <h:form id="historyForm">
             <div class="page-heading"><h2>История импорта</h2>
                 <h:commandButton id="reload" value="Обновить" action="#{importBean.reload}" styleClass="button secondary"/>
             </div>
+            <h:outputText rendered="#{importBean.operations eq null}" styleClass="toast error"
+                          value="База данных временно недоступна. Обновите историю позже."/>
             <div class="table-frame">
                 <h:dataTable id="history" value="#{importBean.operations}" var="operation" styleClass="data-table" headerClass="table-header">
                     <h:column><f:facet name="header">ID</f:facet>#{operation.id}</h:column>
@@ -30,6 +32,16 @@
                     <h:column><f:facet name="header">Начало</f:facet>#{operation.startedAt}</h:column>
                     <h:column><f:facet name="header">Добавлено</f:facet>#{operation.addedCount}</h:column>
                     <h:column><f:facet name="header">Ошибка</f:facet>#{operation.error}</h:column>
+                    <h:column>
+                        <f:facet name="header">Файл</f:facet>
+                        <h:panelGroup rendered="#{not empty operation.fileName}" layout="block">
+                            <h:outputText value="#{operation.fileName} (#{operation.fileSize} Б)"/>
+                        </h:panelGroup>
+                        <h:outputText rendered="#{operation.status eq 'COMMITTING'}" value="Перенос файла ещё не завершён"/>
+                        <h:outputLink rendered="#{operation.downloadable}" value="#{request.contextPath}/import/download" styleClass="action-link">
+                            <f:param name="id" value="#{operation.id}"/>Скачать
+                        </h:outputLink>
+                    </h:column>
                 </h:dataTable>
             </div>
         </h:form>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/app.xhtml">
+    <ui:define name="title">Пул и кэш</ui:define>
+    <ui:define name="content">
+        <h:form id="cacheForm">
+            <div class="page-heading">
+                <div><h1>Пул соединений и L2-кэш</h1><p>HikariCP и Ehcache в реальном времени</p></div>
+                <h:commandButton value="Обновить" styleClass="button secondary"><f:ajax render="@form"/></h:commandButton>
+            </div>
+            <h:messages globalOnly="true" infoClass="toast success" errorClass="toast error"/>
+            <div class="metric-grid">
+                <section class="metric-card">
+                    <h2>HikariCP · #{cacheBean.pool.name()}</h2>
+                    <dl>
+                        <div><dt>Активные</dt><dd>#{cacheBean.pool.active()}</dd></div>
+                        <div><dt>Свободные</dt><dd>#{cacheBean.pool.idle()}</dd></div>
+                        <div><dt>Всего</dt><dd>#{cacheBean.pool.total()} / #{cacheBean.pool.maximum()}</dd></div>
+                        <div><dt>Ожидают</dt><dd>#{cacheBean.pool.waiting()}</dd></div>
+                    </dl>
+                    <p>Минимум свободных: #{cacheBean.pool.minimumIdle()} · ожидание соединения до #{cacheBean.pool.connectionTimeout()} мс</p>
+                </section>
+                <section class="metric-card">
+                    <h2>L2-кэш · всего</h2>
+                    <dl>
+                        <div><dt>Hits</dt><dd>#{cacheBean.total.hits()}</dd></div>
+                        <div><dt>Misses</dt><dd>#{cacheBean.total.misses()}</dd></div>
+                        <div><dt>Puts</dt><dd>#{cacheBean.total.puts()}</dd></div>
+                        <div><dt>Hit ratio</dt><dd>#{cacheBean.percent(cacheBean.total.hitRatio())}</dd></div>
+                    </dl>
+                    <p>Логирование статистики: <strong>#{cacheBean.loggingEnabled ? 'включено' : 'выключено'}</strong></p>
+                    <h:panelGroup layout="block" styleClass="button-row" rendered="#{cacheBean.admin}">
+                        <h:commandButton value="#{cacheBean.loggingEnabled ? 'Выключить логирование' : 'Включить логирование'}" action="#{cacheBean.toggleLogging}" styleClass="button primary"><f:ajax render="@form"/></h:commandButton>
+                        <h:commandButton value="Сбросить статистику" action="#{cacheBean.resetStatistics}" styleClass="button secondary"><f:ajax render="@form"/></h:commandButton>
+                        <h:commandButton value="Очистить кэш" action="#{cacheBean.evictAll}" styleClass="button secondary"><f:ajax render="@form"/></h:commandButton>
+                    </h:panelGroup>
+                </section>
+            </div>
+            <div class="table-frame">
+                <h:dataTable value="#{cacheBean.regions}" var="region" styleClass="data-table compact-table">
+                    <h:column><f:facet name="header">Регион</f:facet>#{region.name()}</h:column>
+                    <h:column><f:facet name="header">Hits</f:facet>#{region.usage().hits()}</h:column>
+                    <h:column><f:facet name="header">Misses</f:facet>#{region.usage().misses()}</h:column>
+                    <h:column><f:facet name="header">Puts</f:facet>#{region.usage().puts()}</h:column>
+                    <h:column><f:facet name="header">Hit ratio</f:facet>#{cacheBean.percent(region.usage().hitRatio())}</h:column>
+                </h:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

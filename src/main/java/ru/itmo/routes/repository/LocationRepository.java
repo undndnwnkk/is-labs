@@ -1,9 +1,12 @@
 package ru.itmo.routes.repository;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import ru.itmo.routes.cache.CacheEvictor;
 import ru.itmo.routes.domain.Location;
+import ru.itmo.routes.domain.Route;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +14,7 @@ import java.util.Optional;
 public class LocationRepository {
     @PersistenceContext(unitName = "routesPU")
     private EntityManager em;
+    @Inject private CacheEvictor cache;
 
     public Optional<Location> findById(Integer id) {
         return Optional.ofNullable(em.find(Location.class, id));
@@ -37,6 +41,7 @@ public class LocationRepository {
         Object moved = em.createNativeQuery("select delete_location_with_replacement(?1, ?2)")
                 .setParameter(1, id).setParameter(2, replacementId).getSingleResult();
         em.clear();
+        cache.evict(Route.class, Location.class);
         return ((Number) moved).intValue();
     }
 }
