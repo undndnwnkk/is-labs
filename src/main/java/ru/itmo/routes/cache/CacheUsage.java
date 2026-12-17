@@ -1,5 +1,7 @@
 package ru.itmo.routes.cache;
 
+import java.util.Locale;
+
 public record CacheUsage(long hits, long misses, long puts) {
     public static final CacheUsage NONE = new CacheUsage(0, 0, 0);
 
@@ -13,10 +15,10 @@ public record CacheUsage(long hits, long misses, long puts) {
     }
 
     public String formatReads() {
-        return "hits=%d, misses=%d, hit ratio=%.1f%%".formatted(hits, misses, hitRatio() * 100);
+        return String.format(Locale.ROOT, "hits=%d, misses=%d, hit ratio=%.1f%%", hits, misses, hitRatio() * 100);
     }
 
     public String format() {
-        return "hits=%d, misses=%d, puts=%d, hit ratio=%.1f%%".formatted(hits, misses, puts, hitRatio() * 100);
+        return String.format(Locale.ROOT, "hits=%d, misses=%d, puts=%d, hit ratio=%.1f%%", hits, misses, puts, hitRatio() * 100);
     }
 }
